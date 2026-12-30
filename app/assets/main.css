@@ -1,6 +1,6 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 :root {
-  font-family: Arial, 'Microsoft JhengHei', sans-serif;
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
   color: #162f4e;
   background: #f8fafc;
   --blue: #1766ce;
@@ -107,7 +107,8 @@ nav a:first-child {
   min-height: 270px;
   position: relative;
 }
-.hero img {
+.hero > img,
+.hero > .rain-scene {
   width: 51%;
   margin-right: -1%;
   align-self: flex-end;
@@ -142,7 +143,7 @@ h1 {
   white-space: nowrap;
 }
 .hero h1 span:before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   right: 7%;
@@ -508,7 +509,8 @@ footer.wrap {
   .intro p {
     font-size: 15px;
   }
-  .hero img {
+  .hero > img,
+  .hero > .rain-scene {
     width: 48%;
   }
   .city svg {
@@ -561,7 +563,8 @@ footer.wrap {
   .intro p {
     font-size: 14px;
   }
-  .hero img {
+  .hero > img,
+  .hero > .rain-scene {
     width: min(100%, 390px);
     margin: 0 auto -4px;
   }
@@ -675,11 +678,11 @@ footer.wrap {
   border-radius: 24px;
   color: #476686;
 }
-.regions button[aria-pressed='true'] {
+.regions button[aria-pressed="true"] {
   background: var(--blue);
   color: white;
 }
-.regions button:hover:not([aria-pressed='true']) {
+.regions button:hover:not([aria-pressed="true"]) {
   background: #eef6ff;
 }
 .guide-row {
