@@ -1,0 +1,47 @@
+import tailwindcss from '@tailwindcss/vite'
+export default defineNuxtConfig({
+  devtools: { enabled: false },
+  telemetry: false,
+  compatibilityDate: '2026-12-01',
+  css: ['~/assets/main.css'],
+  vite: {
+    plugins: [
+      tailwindcss(),
+      {
+        name: 'normalize-unctx',
+        enforce: 'pre',
+        apply: 'build',
+        resolveId(id, _, options) {
+          if (options.ssr && /\/unctx\/dist\/index\.mjs$/.test(id))
+            return { id: 'unctx', external: true }
+        },
+      },
+    ],
+  },
+  app: {
+    head: {
+      htmlAttrs: { lang: 'zh-Hant-TW' },
+      link: [{ rel: 'icon', href: '/logo.svg' }],
+    },
+  },
+  runtimeConfig: {
+    public: {
+      site: process.env.NUXT_PUBLIC_SITE_URL || '',
+      email: process.env.NUXT_PUBLIC_CONTACT_EMAIL || '',
+      ads: process.env.PUBLIC_ADSENSE_CLIENT_ID || '',
+      feed: process.env.PUBLIC_FEED_SLOT || '',
+      article: process.env.PUBLIC_ARTICLE_SLOT || '',
+      layout: process.env.PUBLIC_FEED_LAYOUT || '',
+    },
+  },
+  nitro: {
+    prerender: {
+      routes: [
+        ...(process.env.NUXT_PUBLIC_SITE_URL ? ['/sitemap.xml'] : []),
+        '/about',
+        '/privacy',
+        '/contact',
+      ],
+    },
+  },
+})

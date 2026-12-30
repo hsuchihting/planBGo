@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.local/
+.dev.vars*
+.env*
+!.env.example
+*.log
+.nuxt/
+.output/
+.data/
