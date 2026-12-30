@@ -36,6 +36,8 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    // One static path rule covers the full national catalog without hitting the Pages rule cap.
+    cloudflare: { pages: { routes: { exclude: ['/spots/*'] } } },
     prerender: {
       routes: [
         ...(process.env.NUXT_PUBLIC_SITE_URL ? ['/sitemap.xml'] : []),
