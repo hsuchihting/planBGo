@@ -23,7 +23,7 @@ npm run dev -- --host 127.0.0.1 --port 3100
 ## 部署準備
 
 1. 在 GitHub 私有儲存庫提交程式、package-lock.json、app/data 及 public。Cloudflare Pages 連結 main，建置指令 npm run build，輸出 dist，Node 設為 24。預覽和正式環境分開設定。
-2. 建立 Cloudflare KV，將 Pages 綁定名稱設成 RAINY_DAY_KV。把 workers/weather-cron/wrangler.toml 中的 REPLACE_WITH_KV_NAMESPACE_ID 換成同一個 Namespace ID。TDX_CLIENT_ID、TDX_CLIENT_SECRET 只放在 Pages 的伺服器端秘密設定。
+2. 建立 Cloudflare KV，將 Pages 綁定名稱設成 RAINY_DAY_KV。workers/weather-cron/wrangler.toml 已綁定 PlanBGo 的 KV。若部署至另一個帳號，請替換 Namespace ID。TDX_CLIENT_ID、TDX_CLIENT_SECRET 只放在 Pages 的伺服器端秘密設定。
 3. 在 workers/weather-cron 執行 npx wrangler secret put CWA_API_KEY 及 npx wrangler deploy，確認排程 0 */3 * * *。檢查 weather:summary:v1 的 updatedAt、五縣市數值，以及 /api/weather 的輸出。首次成功前正式站顯示暫無預報。
 4. 依 .env.example 設定 Pages 建置變數。NUXT_PUBLIC_SITE_URL 填正式 HTTPS 網址且不含尾斜線，讓建置產生固定 sitemap.xml。未指定時由請求網域動態輸出。NUXT_PUBLIC_CONTACT_EMAIL 務必填入可公開的信箱。廣告需要 PUBLIC_ADSENSE_CLIENT_ID、PUBLIC_FEED_SLOT、PUBLIC_FEED_LAYOUT 和 PUBLIC_ARTICLE_SLOT。錨定廣告由 AdSense 後台啟用。
 5. 上線前核對缺漏資訊、聯絡信箱、照片授權及廣告同意設定，確認預報與車位使用正式憑證。上線後在 Search Console 提交 /sitemap.xml，檢查廣告載入後的手機效能，再辦理廣告審核。免費額度取決於流量與外部服務方案。

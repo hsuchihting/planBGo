@@ -1,9 +1,11 @@
 name = "planbgo-weather"
 main = "src/index.ts"
+workers_dev = false
+preview_urls = false
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 [triggers]
 crons = ["0 */3 * * *"]
 [[kv_namespaces]]
 binding = "RAINY_DAY_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "44c9c96df46d44a1ad3c2fea750f7876"
