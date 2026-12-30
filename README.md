@@ -51,3 +51,7 @@ npm run preview -- --port 8877 --compatibility-date 2026-12-01 --compatibility-f
 另一個終端機設定 TEST_URL 為 http://127.0.0.1:8877 後執行 node tests/routes.mjs 和 node tests/browser.mjs，後者需要 Chrome。省略 TEST_URL 時測試開發站 3100。只有在本機測試 KV 已填入 85% 並綁定 RAINY_DAY_KV 時才設定 TEST_KV=yes。
 
 本機驗證涵蓋預報解析與錯誤保留、停車距離和快取、行程排序、景點與圖片、116 個網頁原始碼、手機篩選、還原及分享。尚待正式環境驗證 OAuth、CWA 金鑰、排程和廣告審核。
+
+## 正式站自動發佈
+
+正式站為 https://planbgo.pages.dev/ 。推送 main 時，.github/workflows/pages.yml 使用儲存庫 Secret PLANBGO_PAGES_DEPLOY_HOOK 觸發 Cloudflare Pages 從 GitHub 抓取 main 並建置。工作流程會比對 /api/revision 和 GitHub 提交 SHA，確認實際上線。若需輪替掛鉤，請建立新的 main Deploy Hook，更新同名 Actions Secret，再停用舊掛鉤。請勿將掛鉤網址寫入 Git。天氣 Worker 仍獨立使用 Wrangler 部署。

@@ -25,6 +25,7 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
+    revision: process.env.CF_PAGES_COMMIT_SHA || 'local',
     public: {
       site: process.env.NUXT_PUBLIC_SITE_URL || '',
       email: process.env.NUXT_PUBLIC_CONTACT_EMAIL || '',

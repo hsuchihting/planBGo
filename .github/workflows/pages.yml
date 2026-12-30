@@ -1,0 +1,35 @@
+name: Deploy PlanBGo to Cloudflare Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: planbgo-production
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Request main build on Cloudflare Pages
+        env:
+          DEPLOY_HOOK: ${{ secrets.PLANBGO_PAGES_DEPLOY_HOOK }}
+        run: |
+          test -n "$DEPLOY_HOOK"
+          curl --silent --show-error --fail --max-time 30 --request POST "$DEPLOY_HOOK" --output /dev/null
+      - name: Verify the published revision
+        run: |
+          for attempt in {1..48}; do
+            sleep 10
+            revision=$(curl -fsS --max-time 8 "https://planbgo.pages.dev/api/revision?attempt=$GITHUB_RUN_ID-$attempt" || true)
+            if [ "$revision" = "$GITHUB_SHA" ]; then
+              echo "Published https://planbgo.pages.dev/ at $GITHUB_SHA"
+              exit 0
+            fi
+          done
+          echo 'Production did not return the expected commit. Check Cloudflare Pages logs.'
+          exit 1
