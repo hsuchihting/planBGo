@@ -7,13 +7,20 @@ import {
   CloudRainWind,
   CloudDrizzle,
 } from 'lucide-vue-next'
-defineProps<{ weather: any }>()
+const props = defineProps<{ weather: any }>()
+const period = computed(() => forecastPeriod(props.weather))
+const pop = (w: any) =>
+  period.value === '今日' ? w?.todayPop : w?.weekendMaxPop
 const region = ref<keyof typeof regions>('北部')
 </script>
 <template>
   <section class="board wrap">
     <div class="flex items-center justify-between mb-4">
-      <h2><CalendarDays />本週末降雨機率</h2>
+      <h2>
+        <CalendarDays />{{
+          period === '週末已發布時段' ? '週末' : period
+        }}降雨機率
+      </h2>
       <small>{{
         weather?.demo
           ? '示範預報 · 非即時資料'
@@ -30,6 +37,12 @@ const region = ref<keyof typeof regions>('北部')
             : '暫無預報'
       }}</small>
     </div>
+    <small v-if="period === '今日'" class="block mb-3"
+      >週末降雨機率尚未發布，目前顯示今日預報。</small
+    >
+    <small v-else-if="period === '週末已發布時段'" class="block mb-3"
+      >僅統計氣象署已發布的週末時段。</small
+    >
     <div class="regions" aria-label="選擇預報區域">
       <button
         v-for="(_, label) in regions"
@@ -56,20 +69,20 @@ const region = ref<keyof typeof regions>('北部')
             :is="
               !w
                 ? Droplet
-                : w.weekendMaxPop < 50
+                : pop(w) < 50
                   ? CloudSun
-                  : w.weekendMaxPop >= 85
+                  : pop(w) >= 85
                     ? CloudRainWind
-                    : w.weekendMaxPop >= 75
+                    : pop(w) >= 75
                       ? CloudRain
                       : CloudDrizzle
             "
-            :class="{ sun: w?.weekendMaxPop < 50 }"
+            :class="{ sun: pop(w) < 50 }"
           />
           <div>
             <strong>{{ cities[key] }}</strong>
-            <div class="pop" :class="{ low: w?.weekendMaxPop < 50 }">
-              {{ w ? w.weekendMaxPop + '%' : '—' }}
+            <div class="pop" :class="{ low: pop(w) < 50 }">
+              {{ w ? pop(w) + '%' : '—' }}
             </div>
           </div>
         </template></NuxtLink

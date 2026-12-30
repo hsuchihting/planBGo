@@ -19,10 +19,7 @@ const weather = computed(() => data.value?.cities[city])
 const title = name + (filter ? options[filter] + '室內景點' : '雨天備案')
 const forecast = computed(() =>
   weather.value
-    ? '週末降雨機率 ' +
-      weather.value.weekendMaxPop +
-      '%' +
-      (data.value?.demo ? '（示範）' : '')
+    ? forecastText(weather.value) + (data.value?.demo ? '（示範）' : '')
     : '週末出遊指南',
 )
 const first = list[0]!,
@@ -89,10 +86,13 @@ useSeoMeta({
       <div class="wrap">
         <h1>{{ title }}</h1>
         <div class="my-4" v-if="weather">
-          <b v-if="weather.isRainyAlert">☔ 雨天備案提醒 · </b>今日
-          {{ weather.todayPop }}% · {{ forecast }} · {{ weather.minTemp }}–{{
-            weather.maxTemp
-          }}°C {{ weather.weatherDesc
+          <b v-if="weather.isRainyAlert">☔ 雨天備案提醒 · </b
+          ><span v-if="weather.weekendMaxPop !== null"
+            >今日 {{ weather.todayPop }}% · </span
+          >{{ forecast
+          }}<span v-if="weather.weekendMaxPop === null"> · 週末預報待發布</span>
+          · {{ weather.minTemp }}–{{ weather.maxTemp }}°C
+          {{ weather.weatherDesc
           }}<small v-if="data.updatedAt" class="block"
             >預報更新於
             {{

@@ -6,9 +6,12 @@ export default defineEventHandler(async (event) => {
     if (
       data &&
       Object.keys(cities).every((k) =>
-        [data.cities?.[k]?.todayPop, data.cities?.[k]?.weekendMaxPop].every(
-          (x) => Number.isInteger(x) && x >= 0 && x <= 100,
-        ),
+        [
+          data.cities?.[k]?.todayPop,
+          data.cities?.[k]?.weekendMaxPop === null
+            ? 0
+            : data.cities?.[k]?.weekendMaxPop,
+        ].every((x) => Number.isInteger(x) && x >= 0 && x <= 100),
       )
     ) {
       for (const item of Object.values<any>(data.cities))

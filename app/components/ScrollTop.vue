@@ -15,7 +15,7 @@ function onScroll() {
   if (visible.value) timer = window.setTimeout(hide, 1000)
 }
 function goTop() {
-  hide()
+  window.clearTimeout(timer)
   window.scrollTo({
     top: 0,
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -31,10 +31,10 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <button
-    v-if="visible"
+    :inert="!visible"
     type="button"
     class="scroll-top"
-    :class="{ raised: ids.length }"
+    :class="{ raised: ids.length, visible }"
     aria-label="回到頂端"
     title="回到頂端"
     @click="goTop"
@@ -44,6 +44,12 @@ onBeforeUnmount(() => {
 </template>
 <style scoped>
 .scroll-top {
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   position: fixed;
   z-index: 6;
   right: clamp(16px, 3vw, 40px);
@@ -57,6 +63,12 @@ onBeforeUnmount(() => {
   color: white;
   box-shadow: 0 4px 16px #12365c40;
   border: 2px solid white;
+}
+.scroll-top.visible {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+  transition-delay: 0s;
 }
 .scroll-top svg {
   width: 24px;

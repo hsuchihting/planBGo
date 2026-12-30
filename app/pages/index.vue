@@ -4,14 +4,21 @@ const { data: w } = await useForecast()
 const rainy = computed(() =>
   Object.keys(cities).filter((k) => w.value?.cities[k]?.isRainyAlert),
 )
+const period = computed(() => forecastPeriod(w.value))
 const peak = computed(() =>
   Math.max(
-    ...Object.values<any>(w.value?.cities || {}).map((x) => x.weekendMaxPop),
+    ...Object.values<any>(w.value?.cities || {}).map((x) =>
+      period.value === '今日' ? x.todayPop : x.weekendMaxPop,
+    ),
   ),
 )
 const label = computed(() =>
   peak.value >= 0
-    ? '週末降雨機率最高 ' + peak.value + '%' + (w.value?.demo ? '（示範）' : '')
+    ? period.value +
+      '降雨機率最高 ' +
+      peak.value +
+      '%' +
+      (w.value?.demo ? '（示範）' : '')
     : '週末室內景點推薦',
 )
 useSeoMeta({
@@ -31,7 +38,7 @@ useSeoMeta({
           <div class="badge">
             <CloudRain v-if="rainy.length" /><Sparkles v-else />{{
               rainy.length
-                ? '週末防雨提醒 · ' + rainy.length + ' 縣市留意降雨'
+                ? '防雨提醒 · ' + rainy.length + ' 縣市留意降雨'
                 : '週末出遊靈感'
             }}
           </div>

@@ -177,3 +177,20 @@ test('split sea crossings and very long journeys', () => {
   ])
     assert.ok(schedule([pick(a), pick(b)]).some((row) => row.time === '另日'))
 })
+
+test('CWA dash means unpublished, while real zero and invalid records stay distinct', () => {
+  const data = structuredClone(weekly)
+  const times = data.records.Locations[0].Location[0].WeatherElement[0].Time
+  const now = new Date('2026-12-30T03:00:00Z')
+  const city = () => summarize(short, data, now).cities.taipei
+  times[2].ElementValue[0].ProbabilityOfPrecipitation = '-'
+  assert.equal(city().weekendMaxPop, 85)
+  assert.equal(city().weekendPartial, true)
+  times[1].ElementValue[0].ProbabilityOfPrecipitation = '-'
+  assert.equal(city().weekendMaxPop, null)
+  assert.equal(city().todayPop, 30)
+  times[1].ElementValue[0].ProbabilityOfPrecipitation = '0'
+  assert.equal(city().weekendMaxPop, 0)
+  times[1].ElementValue[0].ProbabilityOfPrecipitation = 'bad'
+  assert.throws(city)
+})

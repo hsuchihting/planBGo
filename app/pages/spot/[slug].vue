@@ -18,20 +18,14 @@ useSeoMeta({
     s.name +
     '｜雨天交通與停車' +
     (w.value
-      ? ' · 週末降雨 ' +
-        w.value.weekendMaxPop +
-        '%' +
-        (data.value.demo ? '（示範）' : '')
+      ? ' · ' + forecastText(w.value) + (data.value.demo ? '（示範）' : '')
       : ''),
   description: () =>
     s.summary +
     s.indoorNote +
     s.parkingNote +
     (w.value
-      ? '週末降雨 ' +
-        w.value.weekendMaxPop +
-        '%' +
-        (data.value.demo ? '（示範）' : '')
+      ? forecastText(w.value) + (data.value.demo ? '（示範）' : '')
       : ''),
 })
 schema({
@@ -78,7 +72,8 @@ async function load() {
     </div>
     <img :src="s.image" :alt="s.name" width="840" height="560" />
     <p v-if="w">
-      本週末降雨機率 {{ w.weekendMaxPop }}%
+      {{ forecastText(w)
+      }}<span v-if="w.weekendMaxPop === null"> · 週末預報待發布</span>
       {{ data.demo ? '（示範預報）' : '' }}
       {{ w.isRainyAlert ? '· 留意降雨' : '' }}
     </p>

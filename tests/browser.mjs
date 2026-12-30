@@ -26,14 +26,36 @@ try {
   await p.evaluate(() => window.scrollTo(0, 300))
   await p.waitForTimeout(120)
   assert.equal(await up.count(), 0)
-  await p.evaluate(() => window.scrollTo(0, 301))
+  await p.evaluate(() => {
+    window.fadeTimes = []
+    document.addEventListener(
+      'transitionend',
+      (event) => {
+        if (
+          event.target.matches('.scroll-top') &&
+          event.propertyName === 'opacity'
+        )
+          window.fadeTimes.push([
+            event.elapsedTime,
+            getComputedStyle(event.target).opacity,
+          ])
+      },
+      true,
+    )
+    window.scrollTo(0, 301)
+  })
   await up.waitFor({ timeout: 700 })
   await p.waitForTimeout(650)
   assert.ok(await up.isVisible())
   await p.evaluate(() => window.scrollTo(0, 580))
   await p.waitForTimeout(550)
   assert.ok(await up.isVisible())
-  await up.waitFor({ state: 'hidden', timeout: 800 })
+  await p.locator('.scroll-top').waitFor({ state: 'hidden', timeout: 1250 })
+  await p.waitForFunction(() => window.fadeTimes.length >= 2)
+  assert.deepEqual(await p.evaluate(() => window.fadeTimes), [
+    [0.3, '1'],
+    [0.3, '0'],
+  ])
   await p.evaluate(() => window.scrollTo(0, 620))
   await up.click()
   await p.waitForFunction(() => window.scrollY === 0)

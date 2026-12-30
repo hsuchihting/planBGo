@@ -51,24 +51,33 @@ export function summarize(short: any, weekly: any, now = new Date()) {
     const pop = (city.WeatherElement || city.weatherElement).find((x: any) =>
       /PoP12h|12小時降雨機率/.test(x.ElementName || x.elementName),
     )
-    const values = (pop.Time || pop.time)
+    // A Friday night interval alone cannot describe Saturday's forecast.
+    const weekendEnd = weekend + (weekday === 0 ? 1 : 2) * day
+    const periodsForWeekend = (pop.Time || pop.time)
       .filter(
         (x: any) =>
-          timestamp(x.StartTime || x.startTime) <
-            weekend + (weekday === 0 ? 1 : 2) * day &&
+          timestamp(x.StartTime || x.startTime) < weekendEnd &&
           timestamp(x.EndTime || x.endTime) > weekend,
       )
-      .map((x: any) =>
-        number(
+      .map((x: any) => {
+        const raw =
           x.ElementValue?.[0]?.ProbabilityOfPrecipitation ??
-            x.elementValue?.[0]?.value,
-          0,
-          100,
-        ),
-      )
-    const weekendMaxPop = Math.max(...values)
+          x.elementValue?.[0]?.value
+        return {
+          start: timestamp(x.StartTime || x.startTime),
+          value: raw === '-' ? null : number(raw, 0, 100),
+        }
+      })
+    if (!periodsForWeekend.length)
+      throw Error('Missing weekend forecast periods')
+    const available = periodsForWeekend.filter((p: any) => p.value !== null)
+    const weekendMaxPop = available.some((p: any) => p.start >= weekend)
+      ? Math.max(...available.map((p: any) => p.value))
+      : null
+    const weekendPartial =
+      weekendMaxPop !== null && available.length < periodsForWeekend.length
     if (
-      ![todayPop, weekendMaxPop, minTemp, maxTemp].every(Number.isFinite) ||
+      ![todayPop, minTemp, maxTemp].every(Number.isFinite) ||
       minTemp > maxTemp ||
       typeof weatherDesc !== 'string' ||
       !weatherDesc.trim()
@@ -78,10 +87,11 @@ export function summarize(short: any, weekly: any, now = new Date()) {
       cityName: name,
       todayPop,
       weekendMaxPop,
+      weekendPartial,
       minTemp,
       maxTemp,
       weatherDesc,
-      isRainyAlert: Math.max(todayPop, weekendMaxPop) >= 50,
+      isRainyAlert: Math.max(todayPop, weekendMaxPop ?? 0) >= 50,
     }
   }
   return { updatedAt: now.toISOString(), cities: result }
