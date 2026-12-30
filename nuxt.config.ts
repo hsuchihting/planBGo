@@ -33,7 +33,7 @@ export default defineNuxtConfig({
       feed: process.env.PUBLIC_FEED_SLOT || '',
       article: process.env.PUBLIC_ARTICLE_SLOT || '',
       layout: process.env.PUBLIC_FEED_LAYOUT || '',
-      ga4: process.env.NUXT_PUBLIC_GA4_ID || '',
+      ga4: process.env.NUXT_PUBLIC_GA4_ID || 'G-95XTNSSM1D',
     },
   },
   nitro: {
