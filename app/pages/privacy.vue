@@ -1,8 +1,8 @@
 <script setup>
 useSeoMeta({
-  title: '隱私權政策',
-  description: '行程儲存、Cookie、廣告及第三方服務說明。',
-})
+  title: "隱私權政策",
+  description: "行程儲存、Cookie、廣告及第三方服務說明。",
+});
 </script>
 <template>
   <main class="reader">
@@ -17,6 +17,12 @@ useSeoMeta({
       本站透過 Cloudflare 提供服務，可能處理 IP
       位址、請求網址及瀏覽器資訊。查詢車位使用景點座標，無須取得你的裝置定位。外開
       Google 地圖後適用該服務的隱私政策。
+    </p>
+    <p>
+      本站使用 Google Analytics 4 (GA4)
+      了解網站流量及功能使用情況，可能收集瀏覽頁面、互動事件、裝置與瀏覽器資訊及概略位置等資料。Google
+      會依其政策處理這些資料；你可使用瀏覽器設定或 Google
+      提供的控制項管理相關資料與 Cookie。
     </p>
     <p>
       啟用廣告後，Google 等第三方廣告商可能使用

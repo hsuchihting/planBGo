@@ -10,6 +10,7 @@ import {
   ArrowDownWideNarrow,
 } from 'lucide-vue-next'
 const props = defineProps<{ items: Spot[]; local?: boolean }>()
+const { track } = useAnalytics()
 const fields = [
   ['全部縣市', MapPin, cities],
   ['同行對象', Users, people],
@@ -20,7 +21,22 @@ const f = ref(['', '', '', ''])
 const free = ref(false),
   sort = ref(''),
   limit = ref(9)
-watch([f, free, sort], () => (limit.value = 9), { deep: true })
+watch(
+  [f, free, sort],
+  () => {
+    limit.value = 9
+    if (f.value.some(Boolean) || free.value || sort.value)
+      track('spot_filter', {
+        city: f.value[0],
+        audience: f.value[1],
+        indoor_level: f.value[2],
+        parking: f.value[3],
+        free_only: free.value,
+        sort: sort.value,
+      })
+  },
+  { deep: true },
+)
 function reset() {
   f.value = ['', '', '', '']
   free.value = false

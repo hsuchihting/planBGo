@@ -3,6 +3,7 @@ definePageMeta({ key: (route) => route.path })
 const slug = useRoute().params.slug
 const s = spots.find((x) => x.slug === slug)
 if (!s) throw createError({ statusCode: 404 })
+const { track } = useAnalytics()
 const { data } = await useForecast()
 const w = computed(() => data.value?.cities[s.city])
 const nearby = spots
@@ -43,6 +44,7 @@ const busy = ref(false),
 async function load() {
   busy.value = true
   try {
+    track('parking_search', { spot_id: s.id, city: s.city })
     const res = await $fetch<any>('/api/parking/' + s.id)
     lots.value = res.lots
     message.value = lots.value.length

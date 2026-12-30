@@ -2,6 +2,7 @@
 import { Copy, Trash2 } from 'lucide-vue-next'
 const props = defineProps<{ list: string[]; editable?: boolean }>()
 const { toggle, save, open } = useTrip()
+const { track } = useAnalytics()
 const rows = computed(() =>
   schedule(props.list.map((id) => spots.find((s) => s.id === id)!)),
 )
@@ -23,13 +24,24 @@ async function copy() {
   try {
     await navigator.clipboard.writeText(text)
     copied.value = '已複製，貼到 LINE 分享吧'
+    track('share', {
+      method: 'clipboard',
+      content_type: 'itinerary',
+      item_id: props.list.join(','),
+    })
   } catch {
     fallback.value = text
+    track('share', {
+      method: 'manual_copy',
+      content_type: 'itinerary',
+      item_id: props.list.join(','),
+    })
   }
 }
 function adoptTrip() {
   save(props.list)
   open.value = true
+  track('load_shared_itinerary', { spot_count: props.list.length })
 }
 </script>
 <template>
