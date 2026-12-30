@@ -1,12 +1,6 @@
 import type { Spot } from '../../app/utils/catalog'
 import type { KVNamespace } from '@cloudflare/workers-types'
-const cities: Record<string, string> = {
-  taipei: 'Taipei',
-  'new-taipei': 'NewTaipei',
-  keelung: 'Keelung',
-  taoyuan: 'Taoyuan',
-  yilan: 'YilanCounty',
-}
+import { tdxCities, type City } from '../../app/data/regions.ts'
 function distance(s: Spot, p: any) {
   const rad = Math.PI / 180
   return (
@@ -58,7 +52,7 @@ export async function lookup(
         'https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/' +
           path +
           '/City/' +
-          cities[s.city] +
+          tdxCities[s.city as City] +
           '?$format=JSON&$select=' +
           (path === 'CarPark'
             ? 'CarParkID,CarParkName,CarParkPosition'

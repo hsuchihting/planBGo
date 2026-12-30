@@ -27,7 +27,10 @@ const forecast = computed(() =>
 )
 const first = list[0]!,
   second = list
-    .filter((s) => s !== first)
+    .filter(
+      (s) =>
+        s !== first && (city !== 'lienchiang' || s.district === first.district),
+    )
     .sort(
       (a, b) =>
         Math.hypot(a.lat - first.lat, a.lng - first.lng) -

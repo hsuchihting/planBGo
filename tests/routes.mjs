@@ -1,10 +1,12 @@
+import spots from '../app/data/spots.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 const origin = process.env.TEST_URL || 'http://127.0.0.1:3100'
 const xml = await (await fetch(origin + '/sitemap.xml')).text()
 const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
   (x) => new URL(x[1]).pathname,
 )
-assert.equal(new Set(urls).size, 116)
+const count = 4 + 22 * 6 + spots.length
+assert.equal(new Set(urls).size, count)
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     while (urls.length) {
@@ -24,4 +26,4 @@ await Promise.all(
     }
   }),
 )
-console.log('116 SSR routes verified')
+console.log(count + ' SSR routes verified')

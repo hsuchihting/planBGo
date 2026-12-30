@@ -48,5 +48,5 @@ useHead(() => ({
     ><NuxtLink to="/privacy">隱私權政策</NuxtLink
     ><NuxtLink to="/contact">聯絡我們</NuxtLink>
   </footer>
-  <TripDrawer />
+  <TripDrawer /><ScrollTop />
 </template>

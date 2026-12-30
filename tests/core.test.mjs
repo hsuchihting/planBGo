@@ -5,7 +5,8 @@ import { lookup } from '../server/utils/parking.ts'
 import { schedule } from '../app/utils/schedule.ts'
 import spots from '../app/data/spots.json' with { type: 'json' }
 import { existsSync } from 'node:fs'
-const cities = ['臺北市', '新北市', '桃園市', '基隆市', '宜蘭縣']
+import { cities as names, regions, tdxCities } from '../app/data/regions.ts'
+const cities = Object.values(names).map((n) => n.replace('台', '臺'))
 const short = {
   records: {
     location: cities.map((locationName) => ({
@@ -137,7 +138,42 @@ test('catalog integrity', () => {
     assert.equal(new Set(spots.map((s) => s[key])).size, spots.length)
   for (const s of spots) {
     assert.ok(existsSync('public' + s.image))
-    assert.ok(s.lat > 24 && s.lat < 26 && s.lng > 120 && s.lng < 123)
+    assert.ok(s.lat > 21 && s.lat < 27 && s.lng > 118 && s.lng < 123)
     assert.ok(s.summary.length > 8)
   }
+})
+
+test('every county has a guide, audiences, free options, parking code and forecast', async () => {
+  const { guides } = await import('../app/data/guides.ts')
+  assert.equal(Object.keys(names).length, 22)
+  assert.deepEqual(
+    Object.values(regions).flat().sort(),
+    Object.keys(names).sort(),
+  )
+  const forecast = summarize(short, weekly, new Date('2026-12-30T04:00:00Z'))
+  for (const [city, name] of Object.entries(names)) {
+    const items = spots.filter((s) => s.city === city)
+    assert.ok(items.length >= 6, city)
+    assert.ok(
+      items.some((s) => s.isFree),
+      city,
+    )
+    assert.ok(guides[city].length >= 4, city)
+    assert.ok(tdxCities[city])
+    assert.equal(forecast.cities[city].cityName, name)
+    for (const group of ['kids', 'friends', 'solo', 'couple'])
+      assert.ok(
+        items.some((s) => s.audiences.includes(group)),
+        city + group,
+      )
+  }
+})
+test('split sea crossings and very long journeys', () => {
+  const pick = (id) => spots.find((s) => s.id === id)
+  for (const [a, b] of [
+    ['tpe-001', 'kaohsiung-4519'],
+    ['lienchiang-5237', 'lienchiang-5159'],
+    ['penghu-4982', 'kinmen-140'],
+  ])
+    assert.ok(schedule([pick(a), pick(b)]).some((row) => row.time === '另日'))
 })

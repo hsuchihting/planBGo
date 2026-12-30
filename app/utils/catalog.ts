@@ -1,13 +1,7 @@
 import spots from '~/data/spots.json'
 export { spots }
 export type Spot = (typeof spots)[number]
-export const cities = {
-  taipei: '台北市',
-  'new-taipei': '新北市',
-  keelung: '基隆市',
-  taoyuan: '桃園市',
-  yilan: '宜蘭縣',
-}
+export { cities, regions } from '../data/regions'
 export const people = {
   kids: '親子家庭',
   couple: '情侶約會',

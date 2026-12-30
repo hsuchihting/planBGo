@@ -14,12 +14,45 @@ try {
     if (msg.type() === 'error') errors.push(msg.text().slice(0, 160))
   })
   await p.goto(origin, { timeout: 60000 })
-  await p.waitForFunction(() => document.querySelector('#__nuxt')?.__vue_app__, null, { timeout: 30000 })
+  await p.waitForFunction(
+    () => document.querySelector('#__nuxt')?.__vue_app__,
+    null,
+    { timeout: 30000 },
+  )
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   )
+  const up = p.getByRole('button', { name: '回到頂端' })
+  await p.evaluate(() => window.scrollTo(0, 300))
+  await p.waitForTimeout(120)
+  assert.equal(await up.count(), 0)
+  await p.evaluate(() => window.scrollTo(0, 301))
+  await up.waitFor({ timeout: 700 })
+  await p.waitForTimeout(650)
+  assert.ok(await up.isVisible())
+  await p.evaluate(() => window.scrollTo(0, 580))
+  await p.waitForTimeout(550)
+  assert.ok(await up.isVisible())
+  await up.waitFor({ state: 'hidden', timeout: 800 })
+  await p.evaluate(() => window.scrollTo(0, 620))
+  await up.click()
+  await p.waitForFunction(() => window.scrollY === 0)
+  await p.locator('.regions button').getByText('離島').click()
+  await p.locator('.forecast').getByText('連江縣').waitFor()
+  assert.equal(
+    await p.locator('select[aria-label="全部縣市"] optgroup option').count(),
+    22,
+  )
+  await p.locator('select[aria-label="全部縣市"]').selectOption('kinmen')
+  await p.getByText('6 個景點').waitFor()
   await p.locator('select[aria-label="全部縣市"]').selectOption('taipei')
-  await p.getByText('22 個景點').waitFor().catch(e=>{console.log(errors);throw e})
+  await p
+    .getByText('22 個景點')
+    .waitFor()
+    .catch((e) => {
+      console.log(errors)
+      throw e
+    })
   await p.locator('.actions button').first().click()
   await p.locator('.actions button').nth(1).click()
   await p.reload()

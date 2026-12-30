@@ -18,7 +18,7 @@ useSeoMeta({
   title: () => '台灣雨天備案｜' + label.value,
   description: () =>
     label.value +
-    '，精選北北基桃宜 ' +
+    '，精選全台 22 縣市 ' +
     spots.length +
     ' 個室內景點，依同行對象與停車需求安排一日遊。',
 })
@@ -36,7 +36,7 @@ useSeoMeta({
             }}
           </div>
           <h1>下雨天，<span>去哪玩？</span></h1>
-          <p>探索北北基桃宜室內景點，一鍵安排雨天好行程。</p>
+          <p>探索全台 22 縣市室內景點，一鍵安排雨天好行程。</p>
         </div>
         <img
           src="/weekend.svg"
@@ -50,12 +50,13 @@ useSeoMeta({
     <Explore :items="spots" />
     <section id="guides" class="wrap guide">
       <h2>各縣市雨天攻略</h2>
-      <div class="flex flex-wrap gap-3 mt-4">
-        <NuxtLink
+      <div v-for="(keys, region) in regions" :key="region" class="guide-row">
+        <strong>{{ region }}</strong><NuxtLink
           class="chip"
-          v-for="(name, key) in cities"
+          v-for="key in keys"
+          :key="key"
           :to="'/rainy/' + key"
-          >{{ name }} <ArrowRight
+          >{{ cities[key] }} <ArrowRight
         /></NuxtLink>
       </div>
     </section>

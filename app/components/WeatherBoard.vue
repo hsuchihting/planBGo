@@ -8,6 +8,7 @@ import {
   CloudDrizzle,
 } from 'lucide-vue-next'
 defineProps<{ weather: any }>()
+const region = ref<keyof typeof regions>('北部')
 </script>
 <template>
   <section class="board wrap">
@@ -29,9 +30,23 @@ defineProps<{ weather: any }>()
             : '暫無預報'
       }}</small>
     </div>
-    <div class="forecast">
+    <div class="regions" aria-label="選擇預報區域">
+      <button
+        v-for="(_, label) in regions"
+        :key="label"
+        :aria-pressed="region === label"
+        @click="region = label"
+      >
+        {{ label }}
+      </button>
+    </div>
+    <div
+      class="forecast"
+      :class="{ compact: regions[region].length === 6 }"
+      :style="{ '--count': regions[region].length }"
+    >
       <NuxtLink
-        v-for="(name, key, i) in cities"
+        v-for="key in regions[region]"
         :key="key"
         :to="'/rainy/' + key"
         class="city"
@@ -52,7 +67,7 @@ defineProps<{ weather: any }>()
             :class="{ sun: w?.weekendMaxPop < 50 }"
           />
           <div>
-            <strong>{{ name }}</strong>
+            <strong>{{ cities[key] }}</strong>
             <div class="pop" :class="{ low: w?.weekendMaxPop < 50 }">
               {{ w ? w.weekendMaxPop + '%' : '—' }}
             </div>

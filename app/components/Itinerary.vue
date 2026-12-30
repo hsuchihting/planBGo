@@ -14,7 +14,9 @@ watch(rows, () => {
 async function copy() {
   const url = location.origin + '/trip?spots=' + props.list.join(',')
   const text = [
-    '☔ PlanBGo 雨天一日遊',
+    rows.value.some((r) => r.time === '另日')
+      ? '☔ PlanBGo 分日行程'
+      : '☔ PlanBGo 雨天一日遊',
     ...rows.value.map((r) => r.time + ' ' + r.name),
     url,
   ].join('\n')
@@ -32,6 +34,9 @@ function adoptTrip() {
 </script>
 <template>
   <div v-if="rows.length">
+    <p v-if="rows.some((r) => r.time === '另日')">
+      部分景點相隔超過 100 公里或需跨島，已分日顯示。
+    </p>
     <div class="row" v-for="r in rows">
       <b>{{ r.time }}</b>
       <div>
@@ -39,8 +44,7 @@ function adoptTrip() {
           v-if="r.spot"
           :to="'/spot/' + r.spot.slug"
           @click="open = false"
-          >{{ r.name }}</NuxtLink
-        ><strong v-else>{{ r.name }}</strong
+          >{{ r.name }}</NuxtLink><strong v-else>{{ r.name }}</strong
         ><small class="block">{{ r.note }}</small>
       </div>
       <button
@@ -62,11 +66,7 @@ function adoptTrip() {
       :value="fallback"
       @focus="($event.target as HTMLTextAreaElement).select()"
     />
-    <button
-      v-if="!editable"
-      class="chip"
-      @click="adoptTrip"
-    >
+    <button v-if="!editable" class="chip" @click="adoptTrip">
       用此行程取代我的行程
     </button>
   </div>

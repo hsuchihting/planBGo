@@ -193,7 +193,7 @@ small {
 }
 .forecast {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
   gap: 15px;
 }
 .city {
@@ -660,5 +660,57 @@ footer.wrap {
   }
   .reader h1 {
     font-size: 26px;
+  }
+}
+
+.regions {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.regions button {
+  padding: 6px 20px;
+  font-size: 15px;
+  font-weight: bold;
+  border-radius: 24px;
+  color: #476686;
+}
+.regions button[aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+}
+.regions button:hover:not([aria-pressed='true']) {
+  background: #eef6ff;
+}
+.guide-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+.guide-row strong {
+  margin-right: 8px;
+}
+@media (max-width: 740px) {
+  .regions button {
+    flex: 1;
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  .guide-row strong {
+    width: 100%;
+  }
+  .guide-row .chip {
+    padding: 8px 11px;
+    font-size: 14px;
+  }
+  .forecast.compact {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .forecast.compact .city {
+    flex-direction: row;
+    gap: 8px;
   }
 }

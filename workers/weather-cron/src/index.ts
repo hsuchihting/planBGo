@@ -1,11 +1,5 @@
 import type { KVNamespace } from '@cloudflare/workers-types'
-const cities = {
-  taipei: '臺北市',
-  'new-taipei': '新北市',
-  keelung: '基隆市',
-  taoyuan: '桃園市',
-  yilan: '宜蘭縣',
-}
+import { cities } from '../../../app/data/regions.ts'
 const day = 86400000
 function timestamp(value: string) {
   if (!value) throw Error('Missing forecast date')
@@ -36,7 +30,7 @@ export function summarize(short: any, weekly: any, now = new Date()) {
   const result: Record<string, unknown> = {}
   for (const [key, name] of Object.entries(cities)) {
     const match = (x: any) =>
-      (x.locationName || x.LocationName)?.replace('台', '臺') === name
+      (x.locationName || x.LocationName)?.replace('臺', '台') === name
     const local = short.records.location.find(match)
     const periods = (field: string) =>
       local.weatherElement
@@ -81,7 +75,7 @@ export function summarize(short: any, weekly: any, now = new Date()) {
     )
       throw Error('Incomplete weather data')
     result[key] = {
-      cityName: name.replace('臺', '台'),
+      cityName: name,
       todayPop,
       weekendMaxPop,
       minTemp,

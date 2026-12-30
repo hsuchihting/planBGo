@@ -64,7 +64,20 @@ const results = computed(() => {
         ><label v-if="!local || i" class="pick" :class="{ selected: f[i] }"
           ><component :is="icon" /><select :aria-label="label" v-model="f[i]">
             <option value="">{{ label }}</option>
-            <option v-for="(v, k) in opts" :value="k">{{ v }}</option></select
+            <template v-if="i === 0"
+              ><optgroup
+                v-for="(keys, region) in regions"
+                :key="region"
+                :label="region"
+              >
+                <option v-for="key in keys" :key="key" :value="key">
+                  {{ cities[key] }}
+                </option>
+              </optgroup></template
+            >
+            <option v-else v-for="(v, k) in opts" :value="k">
+              {{ v }}
+            </option></select
           ><ChevronDown /></label
       ></template>
       <label class="check"
