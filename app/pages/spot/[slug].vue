@@ -37,6 +37,8 @@ schema({
   description: s.summary,
   openingHours: s.openingHours,
   telephone: s.phone,
+  isAccessibleForFree: s.isFree,
+  offers: { '@type': 'Offer', description: s.ticketSummary },
 })
 const busy = ref(false),
   message = ref(''),
