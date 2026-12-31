@@ -22,7 +22,7 @@ const label = computed(() =>
     : "週末室內景點推薦",
 );
 useSeoMeta({
-  title: () => "台灣雨天備案｜" + label.value,
+  title: "台灣雨天備案｜週末降雨機率與全台 22 縣市室內景點推薦",
   description: () =>
     label.value +
     "，精選全台 22 縣市 " +

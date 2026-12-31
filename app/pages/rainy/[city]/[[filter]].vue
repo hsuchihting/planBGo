@@ -68,8 +68,7 @@ schema({
   })),
 })
 useSeoMeta({
-  title: () =>
-    title + '｜' + forecast.value + '，精選 ' + list.length + ' 個景點',
+  title: () => title + '推薦｜精選 ' + list.length + ' 個雨天景點',
   description: () =>
     forecast.value +
     '，' +
