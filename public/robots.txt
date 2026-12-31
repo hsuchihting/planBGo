@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://planbgo.pages.dev/sitemap.xml
