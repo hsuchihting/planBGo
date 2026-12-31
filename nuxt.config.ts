@@ -22,6 +22,12 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'zh-Hant-TW' },
       link: [{ rel: 'icon', href: '/logo.svg' }],
+      meta: [
+        {
+          name: 'google-site-verification',
+          content: 'nJBcYvVaP5vYYDDZyMMd-BCHnN_kkgK0WEN-mXl3luA',
+        },
+      ],
     },
   },
   runtimeConfig: {
